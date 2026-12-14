@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<meta name="description" content="走进飘雪的圣诞小镇，乘上小火车，点亮音乐树，制作一张写给重要的人的圣诞贺卡。">
+<meta property="og:title" content="Merry Christmas · 雪夜小镇">
+<meta property="og:description" content="一场可以亲手点亮的 3D 圣诞夜">
+<meta property="og:type" content="website">
+<title>Merry Christmas · 雪夜小镇</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="stylesheet" href="style.css?v=B54DBA48AB11">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="cursor-fx"></canvas>
+<div id="frost"></div>
+<div id="garland" class="hud"></div>
+
+
+<div id="loader">
+<div class="loader-star">
+<svg viewBox="0 0 100 100"><path d="M50 4l12.6 28.3 30.8 3.1-23.1 20.6 6.6 30.3L50 70.9 23.1 86.3l6.6-30.3L6.6 35.4l30.8-3.1z"/></svg>
+</div>
+<div class="loader-title script">Merry Christmas</div>
+<div class="loader-text" id="loader-text">正在装点圣诞夜…</div>
+<div class="loader-bar"><i id="loader-bar"></i></div>
+</div>
+
+
+<div id="gate" class="hidden">
+<div class="gate-card">
+<div class="gate-letter" id="gate-letter" hidden>
+<div class="gl-to" id="gl-to"></div>
+<div class="gl-msg" id="gl-msg"></div>
+<div class="gl-from" id="gl-from"></div>
+</div>
+<div class="postmark">NORTH POLE <span>✦</span> DEC 25</div>
+<h1 class="script"><i>Merry</i> Christmas</h1>
+<p class="gate-sub">雪 夜 小 镇</p>
+<button id="gate-btn" class="gift-btn">
+<span class="gb-box"><i class="gb-lid"></i><i class="gb-body"></i></span>
+<span>点亮圣诞夜</span>
+</button>
+<button id="gate-quiet">静音进入</button>
+<p class="gate-tip">拖动环顾四周 · 点按挂件奏乐</p>
+</div>
+</div>
+
+
+<header id="hud-title" class="hud">
+<div class="title script">Merry Christmas</div>
+<div class="subtitle">雪夜小镇 · <b id="wish-count">0</b> 个愿望正在夜空闪烁</div>
+</header>
+
+
+<section id="countdown" class="hud glass">
+<div class="cd-label" id="cd-label">距离圣诞节还有</div>
+<div class="cd-row">
+<div class="cd-unit"><b id="cd-d">00</b><span>天</span></div>
+<i class="cd-sep">:</i>
+<div class="cd-unit"><b id="cd-h">00</b><span>时</span></div>
+<i class="cd-sep">:</i>
+<div class="cd-unit"><b id="cd-m">00</b><span>分</span></div>
+<i class="cd-sep">:</i>
+<div class="cd-unit"><b id="cd-s">00</b><span>秒</span></div>
+</div>
+</section>
+
+
+<div id="now-playing" class="hud glass hidden">
+<div class="np-eq" id="np-eq"><i></i><i></i><i></i><i></i><i></i></div>
+<button class="np-name" id="np-name" title="打开曲库">Jingle Bells</button>
+<button class="np-btn" data-action="prev-song" title="上一首">‹</button>
+<button class="np-btn" data-action="next-song" title="下一首">›</button>
+</div>
+
+<nav id="views" class="hud glass" aria-label="观景镜头">
+<button data-view="home" aria-pressed="true">全景</button>
+<button data-view="rail">小火车</button>
+<button data-view="village">木屋</button>
+<button id="inside">进屋</button>
+<button data-view="sleigh">雪橇</button>
+</nav>
+
+<nav aria-label="圣诞夜工具栏" id="dock" class="hud glass">
+<button data-action="music" data-icon="music" data-tip="音乐 (M)"></button>
+<button data-action="lights" data-icon="bulb" data-tip="切换灯光 (L)"></button>
+<button data-action="decor" data-icon="ornament" data-tip="装饰圣诞树 (D)"></button>
+<button data-action="wish" data-icon="star" data-tip="许个愿 (W)"></button>
+<button data-action="advent" data-icon="calendar" data-tip="降临节日历 (J)"></button>
+<button data-action="card" data-icon="mail" data-tip="制作贺卡 (C)"></button>
+<i class="dock-sep"></i>
+<button data-action="photo" data-icon="camera" data-tip="拍照留念 (P)"></button>
+<button data-action="fireworks" data-icon="firework" data-tip="放烟花 (F)"></button>
+<button data-action="santa" data-icon="sleigh" data-tip="召唤圣诞老人 (空格)"></button>
+<button data-action="globe" data-icon="globe" data-tip="摇一摇雪球 (G)"></button>
+<i class="dock-sep"></i>
+<button data-action="settings" data-icon="sliders" data-tip="设置 (S)"></button>
+<button data-action="help" data-icon="help" data-tip="集章与玩法 (H)"></button>
+</nav>
+
+<div id="room-nav" class="hud glass">
+<button id="outside">返回广场</button><button id="songs">点唱机</button><button id="room-reset">复位</button>
+</div>
+<div id="steps" class="hud glass"><button data-step="a">←</button><button data-step="w">↑</button><button data-step="s">↓</button><button data-step="d">→</button></div>
+<div class="modal hidden" id="modal-songs"><div class="modal-card glass"><button class="x" data-icon="x" data-close="modal-songs"></button>
+<div class="mc-kicker">North Pole Radio</div><h2>圣诞点唱机</h2><div id="playlist"></div></div></div>
+
+<aside id="settings" class="glass panel">
+<div class="panel-head"><span>节日控制台</span><button class="x" data-close="settings" data-icon="x"></button></div>
+<div class="set-group">
+<label>天色 <em id="time-label"></em></label>
+<div id="hours" class="seg"><button data-hour="" aria-pressed="true">实时</button><button data-hour="6.65">日出</button><button data-hour="12">白天</button><button data-hour="17.4">傍晚</button><button data-hour="22">夜晚</button></div>
+</div>
+<div class="set-group">
+<label>灯光模式</label>
+<div class="seg" id="seg-lights"></div>
+</div>
+<div class="set-group">
+<label>雪量 <em id="v-snow">80%</em></label>
+<input type="range" id="r-snow" min="0" max="100" value="80">
+</div>
+<div class="set-group">
+<label>风力 <em id="v-wind">微风</em></label>
+<input type="range" id="r-wind" min="-100" max="100" value="15">
+</div>
+<div class="set-group">
+<label>光晕 <em id="v-bloom">85%</em></label>
+<input type="range" id="r-bloom" min="0" max="200" value="85">
+</div>
+<div class="set-group">
+<label>音量 <em id="v-vol">70%</em></label>
+<input type="range" id="r-vol" min="0" max="100" value="70">
+</div>
+<div class="set-group toggles">
+<label class="tg"><input type="checkbox" id="t-aurora" checked><span></span>极光</label>
+<label class="tg"><input type="checkbox" id="t-rotate" checked><span></span>自动环绕</label>
+<label class="tg"><input type="checkbox" id="t-train" checked><span></span>小火车</label>
+<label class="tg"><input type="checkbox" id="t-cursor" checked><span></span>指尖星光</label>
+</div>
+<div class="set-group">
+<label>画质</label>
+<div class="seg" id="seg-quality">
+<button data-q="high">高</button><button data-q="mid">中</button><button data-q="low">低</button>
+</div>
+</div>
+</aside>
+
+
+<div id="decor-palette" class="hud glass hidden">
+<div class="dp-title">点击圣诞树挂上装饰</div>
+<div class="dp-types" id="dp-types"></div>
+<div class="dp-colors" id="dp-colors"></div>
+<div class="dp-actions">
+<button data-action="decor-undo">撤销</button>
+<button data-action="decor-clear">清空我的装饰</button>
+<button data-action="decor-done" class="primary">完成</button>
+</div>
+</div>
+
+
+<div class="modal hidden" id="modal-wish">
+<div class="modal-card glass wish-card">
+<button class="x" data-close="modal-wish" data-icon="x"></button>
+<div class="mc-kicker">North Pole Mail</div>
+<h2>写给圣诞老人的愿望</h2>
+<p class="mc-desc">写下心愿，它会化作一颗星升上夜空，保存在当前浏览器中。</p>
+<textarea id="wish-text" maxlength="60" placeholder="比如：希望明年和喜欢的人一起看雪…"></textarea>
+<div class="wish-row">
+<button class="ghost" id="wish-random">给我点灵感</button>
+<span class="count" id="wish-len">0/60</span>
+<button class="primary" id="wish-send">寄往北极 ✦</button>
+</div>
+<div class="wish-list-head"><span>我的愿望星</span><button class="link" id="wish-clear">全部清除</button></div>
+<ul class="wish-list" id="wish-list"></ul>
+</div>
+</div>
+
+
+<div class="modal hidden" id="modal-advent">
+<div class="modal-card glass advent-card">
+<button class="x" data-close="modal-advent" data-icon="x"></button>
+<div class="mc-kicker">Advent Calendar</div>
+<h2>降临节日历</h2>
+<p class="mc-desc">从 12 月 1 日到平安夜，每天打开一扇小门。</p>
+<div class="advent-grid" id="advent-grid"></div>
+<div class="advent-reveal hidden" id="advent-reveal">
+<div class="ar-day" id="ar-day"></div>
+<div class="ar-icon" id="ar-icon"></div>
+<h3 id="ar-title"></h3>
+<p id="ar-text"></p>
+<button class="primary" id="ar-action" hidden></button>
+<button class="ghost" id="ar-back">返回日历</button>
+</div>
+</div>
+</div>
+
+
+<div class="modal hidden" id="modal-card">
+<div class="modal-card glass card-maker">
+<button class="x" data-close="modal-card" data-icon="x"></button>
+<div class="cm-preview"><canvas id="card-canvas" width="1080" height="1440"></canvas></div>
+<div class="cm-form">
+<div class="mc-kicker">Greeting Card</div>
+<h2>定制圣诞贺卡</h2>
+<label>送给<input id="card-to" maxlength="16" placeholder="收件人"></label>
+<label>祝福<textarea id="card-msg" maxlength="80"></textarea></label>
+<button class="link" id="card-random">换一句祝福</button>
+<label>署名<input id="card-from" maxlength="16" placeholder="你的名字"></label>
+<div class="cm-styles" id="card-styles">
+<button data-style="classic" class="on">红金经典</button>
+<button data-style="night">雪夜蓝调</button>
+<button data-style="vintage">复古明信片</button>
+</div>
+<button class="ghost" id="card-refresh">用当前画面重新取景</button>
+<div class="cm-actions">
+<button class="primary" id="card-download">下载贺卡</button>
+<button class="ghost" id="card-link">复制祝福链接</button>
+</div>
+<p class="mc-desc" id="card-note"></p>
+</div>
+</div>
+</div>
+
+
+<div class="modal hidden" id="modal-gift">
+<div class="modal-card gift-reveal">
+<div class="gr-rays"></div>
+<div class="gr-icon" id="gr-icon">🎁</div>
+<div class="mc-kicker">你收到了一份礼物</div>
+<h2 id="gr-title"></h2>
+<p id="gr-text"></p>
+<button id="gr-play" class="primary" hidden></button>
+<button class="primary" data-close="modal-gift">收下啦</button>
+</div>
+</div>
+
+
+<div class="modal hidden" id="modal-help">
+<div class="modal-card glass help-card">
+<button class="x" data-close="modal-help" data-icon="x"></button>
+<div class="mc-kicker">How to play</div>
+<h2>圣诞夜玩法指南</h2>
+<p class="mc-desc">选择观景镜头可跟拍火车或雪橇，跟拍时拖动换角度，滚轮或双指缩放，点「全景」回到树前。选「进屋」或点近处的木屋门，拖动环顾，用 WASD 或屏幕方向键走动。点信封许愿，摇水晶球看雪，点挂历打开日历。左侧吧台依次点铜壶、棉花糖罐和拐杖糖。按 Esc 返回。</p>
+<section class="passport"><h3>小镇集章册 <span id="stamps-count"></span></h3>
+<div id="stamps"></div>
+<button class="primary" id="encore" hidden>开启全镇庆典</button>
+<p id="stamp-tip">点上方印章前往目标，再点场景里的物件。集齐六枚解锁庆典。</p>
+</section>
+<p class="mc-desc">点木屋的门或「进屋」。拖动环顾，WASD 或屏幕箭头走动。试试壁炉、树灯、热可可和留声机，身后还有一架钢琴。点击曲名可选歌。</p><div class="help-grid">
+<div><b>🎄 音乐树</b>敲一敲树上的挂件，每个都是一个音符</div>
+<div><b>⭐ 树顶星</b>点亮星星，切换整棵树的灯光</div>
+<div><b>🎁 礼物</b>拆开树下的礼物，看看圣诞老人送你什么</div>
+<div><b>🎅 圣诞老人</b>雪橇飞过时点他，会掉下额外的礼物</div>
+<div><b>⛄ 雪人</b>戳戳雪人，他有话要说</div>
+<div><b>🚂 小火车</b>绕树奔跑，点击鸣笛或停车</div>
+<div><b>📮 北极邮筒</b>写下愿望，化作夜空中的星</div>
+<div><b>🏠 小木屋</b>点击窗户开关灯</div>
+<div><b>🌙 月亮</b>点击月亮召唤或隐去极光</div>
+<div><b>🎆 夜空</b>点击空中任意位置放烟花</div>
+<div><b>❄️ 雪地</b>点击雪地扬起雪花</div>
+<div><b>🌠 流星</b>流星划过时记得许愿</div>
+</div>
+<div class="help-keys">
+<span><kbd>M</kbd>音乐</span><span><kbd>N</kbd>下一首</span><span><kbd>L</kbd>灯光</span><span><kbd>D</kbd>装饰</span>
+<span><kbd>W</kbd>许愿</span><span><kbd>J</kbd>日历</span><span><kbd>C</kbd>贺卡</span><span><kbd>P</kbd>拍照</span>
+<span><kbd>F</kbd>烟花</span><span><kbd>空格</kbd>圣诞老人</span><span><kbd>G</kbd>雪球</span><span><kbd>S</kbd>设置</span>
+</div>
+<p class="help-egg">北极邮局的暗号，藏在圣诞节的四个英文字母里。老街机的玩家也许记得另一条路。</p>
+</div>
+</div>
+
+<div id="toasts" role="status"></div>
+<div id="tooltip"></div>
+<div id="bubbles"></div>
+<div id="flash"></div>
+<script src="app.js?v=D94500B4D5D4"></script>
+</body>
+</html>
