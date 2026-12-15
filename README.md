@@ -11,4 +11,8 @@ An interactive 3D Christmas town that runs entirely in the browser — built wit
 
 Wishes, decorations and progress are stored in your own browser only.
 
-Three.js is MIT-licensed; see `three-LICENSE.txt`.
+## License
+
+MIT — see `LICENSE`. Adaptations welcome; please keep the copyright notice / credit the original author (SoRR1).
+
+Three.js is MIT-licensed by its authors; see `three-LICENSE.txt`.
